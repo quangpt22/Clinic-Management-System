@@ -67,6 +67,7 @@ CREATE TABLE appointments (
     status VARCHAR(20) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'assigned', 'checked_in', 'examined', 'completed', 'rejected', 'cancelled', 'no_show')),
     reject_reason TEXT,
     diagnosis TEXT,
+	follow_up_date DATE, -- date the doctor recommends
     follow_up_of INTEGER REFERENCES appointments(id), -- set for re-checkups
     CHECK (status NOT IN ('assigned', 'checked_in', 'examined', 'completed') OR doctor_id IS NOT NULL)
 );
