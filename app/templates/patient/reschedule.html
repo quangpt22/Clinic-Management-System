@@ -1,0 +1,7 @@
+<!-- TEMPORARY, for testing only. -->
+<h1>Reschedule {{ appointment.id }}</h1>
+{% for m in get_flashed_messages() %}<p>{{ m }}</p>{% endfor %}
+<form method="get"><input type="date" name="appt_date" value="{{ selected_date }}" min="{{ min_date }}" max="{{ max_date }}"><button>Show times</button></form>
+{% if slots %}<form method="post"><input type="hidden" name="appt_date" value="{{ selected_date }}">
+{% for s in slots %}<label><input type="radio" name="time_slot_id" value="{{ s.id }}">{{ s.start_time }}</label>{% endfor %}
+<button>Reschedule</button></form>{% endif %}
