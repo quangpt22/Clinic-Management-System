@@ -1,0 +1,9 @@
+<!-- TEMPORARY, for testing only. Person 4's version replaces this. -->
+<h1>Login</h1>
+{% for message in get_flashed_messages() %}<p>{{ message }}</p>{% endfor %}
+<form method="post">
+    <p>Username: <input name="username"></p>
+    <p>Password: <input name="password" type="password"></p>
+    <button>Login</button>
+</form>
+<a href="/register">Register</a>

@@ -1,0 +1,12 @@
+<!-- TEMPORARY, for testing only. -->
+<h1>My appointments</h1>
+{% for m in get_flashed_messages() %}<p>{{ m }}</p>{% endfor %}
+<a href="/patient/book">Book</a> <a href="/logout">Logout</a>
+<table border="1">
+{% for a in appointments %}
+<tr><td>{{ a.id }}</td><td>{{ a.appt_date }} {{ a.start_time }}</td><td>{{ a.specialty_name }}</td><td>{{ a.doctor_name or '-' }}</td><td>{{ a.status }}</td>
+<td><form method="post" action="/patient/appointments/{{ a.id }}/cancel"><button>Cancel</button></form>
+<a href="/patient/appointments/{{ a.id }}/reschedule">Reschedule</a>
+<a href="/patient/appointments/{{ a.id }}/results">Results</a></td></tr>
+{% endfor %}
+</table>

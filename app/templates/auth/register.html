@@ -1,0 +1,13 @@
+<!-- TEMPORARY, for testing only. Person 4's version replaces this. -->
+<h1>Register</h1>
+{% for message in get_flashed_messages() %}<p>{{ message }}</p>{% endfor %}
+<form method="post">
+    <p>Username: <input name="username" value="{{ request.form.get('username', '') }}"></p>
+    <p>Password: <input name="password" type="password"></p>
+    <p>Full name: <input name="full_name" value="{{ request.form.get('full_name', '') }}"></p>
+    <p>Phone: <input name="phone" value="{{ request.form.get('phone', '') }}"></p>
+    <p>Date of birth: <input name="date_of_birth" type="date" value="{{ request.form.get('date_of_birth', '') }}"></p>
+    <p>Gender: <select name="gender"><option>Male</option><option>Female</option></select></p>
+    <p>Address: <input name="address" value="{{ request.form.get('address', '') }}"></p>
+    <button>Register</button>
+</form>
