@@ -1,0 +1,4 @@
+<!-- TEMPORARY -->
+{% for m in get_flashed_messages() %}<p><b>{{ m }}</b></p>{% endfor %}
+<table>{% for m in medicines %}<tr><td>{{ m.name }}</td><td>{{ m.unit }}</td><td>{{ m.price }}</td><td>{{ m.stock }}</td></tr>{% endfor %}</table>
+<form method="post"><input type="hidden" name="medicine_id"><input name="name"><input name="unit"><input name="price"><input name="stock"><button>Save</button></form>

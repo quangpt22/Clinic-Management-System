@@ -1,0 +1,25 @@
+<!-- TEMPORARY, for testing only. Person 4 replaces this. -->
+{% for m in get_flashed_messages() %}<p><b>{{ m }}</b></p>{% endfor %}
+<h1>Exam: {{ appointment.patient_name }}</h1>
+<p>{{ appointment.appt_date }} {{ appointment.start_time }} - {{ appointment.symptoms }}</p>
+<h2>History</h2>
+<ul>{% for h in history %}<li>{{ h.appt_date }} {{ h.specialty_name }}: {{ h.diagnosis }}</li>{% endfor %}</ul>
+<form method="post">
+  <textarea name="diagnosis">{{ appointment.diagnosis or '' }}</textarea>
+  <textarea name="advice">{{ appointment.advice or '' }}</textarea>
+  {% for i in range(5) %}
+    {% set item = appointment.items[i] if i < appointment.items|length else None %}
+    <div>
+      <select name="medicine_id">
+        <option value=""></option>
+        {% for m in medicines %}
+          <option value="{{ m.id }}" {% if item and item.medicine_id == m.id %}selected{% endif %}>{{ m.name }} ({{ m.stock }})</option>
+        {% endfor %}
+      </select>
+      <input type="number" name="quantity" min="1" value="{{ item.quantity if item else '' }}">
+      <input name="dosage" value="{{ item.dosage if item else '' }}">
+    </div>
+  {% endfor %}
+  <input name="follow_up_note" maxlength="100" value="{{ appointment.follow_up_note or '' }}" placeholder="khoảng 1 tuần">
+  <button>Save</button>
+</form>

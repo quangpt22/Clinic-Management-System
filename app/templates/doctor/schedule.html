@@ -1,0 +1,18 @@
+<!-- TEMPORARY, for testing only. Person 4 replaces this. -->
+{% for m in get_flashed_messages() %}<p><b>{{ m }}</b></p>{% endfor %}
+<h1>My free time</h1>
+<form method="post">
+  <input type="date" name="date" min="{{ today }}" required>
+  {% for t in time_slots %}
+    <label><input type="checkbox" name="time_slot_id" value="{{ t.id }}">{{ t.start_time.strftime('%H:%M') }}</label>
+  {% endfor %}
+  <button>Save</button>
+  <button name="period" value="morning">Whole morning</button>
+  <button name="period" value="afternoon">Whole afternoon</button>
+</form>
+<table>
+{% for s in my_slots %}
+  <tr><td>{{ s.slot_date }}</td><td>{{ s.start_time.strftime('%H:%M') }}</td>
+  <td><form method="post" action="/doctor/slots/delete"><input type="hidden" name="slot_id" value="{{ s.id }}"><button>Delete</button></form></td></tr>
+{% endfor %}
+</table>

@@ -52,3 +52,46 @@ class UserRepository:
         except UniqueViolation:
             raise ValueError("That username is already taken")
         return patient
+    def create_patient(self, patient):
+        """Insert the user and patient rows together, put the new id on the object and return it."""
+        try:
+            with self.connect() as conn:
+                patient.id = conn.execute(
+                    "INSERT INTO users (username, password, full_name, phone, role) "
+                    "VALUES (%s, %s, %s, %s, 'patient') RETURNING id",
+                    (patient.username, patient.password, patient.full_name, patient.phone),
+                ).fetchone()[0]
+                conn.execute(
+                    "INSERT INTO patients (user_id, date_of_birth, gender, address) "
+                    "VALUES (%s, %s, %s, %s)",
+                    (patient.id, patient.date_of_birth, patient.gender, patient.address),
+                )
+        except UniqueViolation:
+            raise ValueError("That username is already taken")
+        return patient
+
+    # ---- Added by Person 3 (told Person 1 first) ----
+
+    def list_all(self):
+        with self.connect() as conn:
+            cur = conn.cursor(row_factory=dict_row)
+            rows = cur.execute(SELECT + " ORDER BY u.role, u.username").fetchall()
+        return [self._build(row) for row in rows]
+
+    def create_staff(self, user):
+        """Insert a doctor, receptionist or admin. A doctor also gets a row in doctors."""
+        try:
+            with self.connect() as conn:
+                user.id = conn.execute(
+                    "INSERT INTO users (username, password, full_name, phone, role) "
+                    "VALUES (%s, %s, %s, %s, %s) RETURNING id",
+                    (user.username, user.password, user.full_name, user.phone, user.role),
+                ).fetchone()[0]
+                if user.role == "doctor":
+                    conn.execute(
+                        "INSERT INTO doctors (user_id, specialty_id, license_number) VALUES (%s, %s, %s)",
+                        (user.id, user.specialty_id, user.license_number),
+                    )
+        except UniqueViolation:
+            raise ValueError("Username or license number is already taken")
+        return user
