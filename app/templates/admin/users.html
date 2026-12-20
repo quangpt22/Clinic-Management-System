@@ -1,0 +1,7 @@
+<!-- TEMPORARY -->
+{% for m in get_flashed_messages() %}<p><b>{{ m }}</b></p>{% endfor %}
+<table>{% for u in users %}<tr><td>{{ u.username }}</td><td>{{ u.full_name }}</td><td>{{ u.role }}</td></tr>{% endfor %}</table>
+<form method="post"><input name="username"><input name="password" type="password"><input name="full_name">
+<select name="role"><option>doctor</option><option>receptionist</option><option>admin</option></select>
+<select name="specialty_id"><option value=""></option>{% for s in specialties %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select>
+<input name="license_number"><button>Add</button></form>
