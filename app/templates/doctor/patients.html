@@ -1,9 +1,113 @@
-<!-- TEMPORARY, for testing only. Person 4 replaces this. -->
-{% for m in get_flashed_messages() %}<p><b>{{ m }}</b></p>{% endfor %}
-<h1>Today's patients</h1>
-<table>
-{% for a in appointments %}
-  <tr><td>{{ a.start_time }}</td><td>{{ a.patient_name }}</td><td>{{ a.symptoms }}</td><td>{{ a.status }}</td>
-  <td>{% if a.status in ('checked_in', 'examined') %}<a href="/doctor/exam/{{ a.id }}">Examine</a>{% endif %}</td></tr>
-{% endfor %}
-</table>
+{% extends "base.html" %}
+
+{% block title %}Today's Patients{% endblock %}
+
+{% block content %}
+{% set checked_in_count = appointments|selectattr('status', 'equalto', 'checked_in')|list|length %}
+{% set assigned_count = appointments|selectattr('status', 'equalto', 'assigned')|list|length %}
+{% set done_count = appointments|selectattr('status', 'in', ['examined', 'completed'])|list|length %}
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Today's Patients</h1>
+    <p class="page-subtitle">Patients assigned to you today. Checked-in patients are ready for examination.</p>
+  </div>
+  <a href="/doctor/schedule" class="btn btn-outline-teal btn-sm">
+    <i class="bi bi-clock-history me-1"></i>Manage My Schedule
+  </a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="kpi-card">
+      <div class="kpi-label">Total Today</div>
+      <div class="kpi-value">{{ appointments|length }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-card">
+      <div class="kpi-label">Ready to Examine</div>
+      <div class="kpi-value text-teal">{{ checked_in_count }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-card">
+      <div class="kpi-label">Waiting Check-in</div>
+      <div class="kpi-value" style="color: var(--accent-sky);">{{ assigned_count }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-card">
+      <div class="kpi-label">Examined / Done</div>
+      <div class="kpi-value" style="color: var(--accent-emerald);">{{ done_count }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="clinic-card">
+  <div class="clinic-card-header">
+    <h2 class="clinic-card-title">
+      <i class="bi bi-people text-teal"></i>
+      Patient Queue
+    </h2>
+  </div>
+
+  {% if appointments %}
+    <div class="table-responsive">
+      <table class="table table-hover clinic-table">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Patient</th>
+            <th>Symptoms</th>
+            <th>Status</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in appointments %}
+            <tr>
+              <td class="fw-semibold text-nowrap">
+                <i class="bi bi-clock me-1 text-teal"></i>{{ a.start_time.strftime('%H:%M') if a.start_time else '-' }}
+              </td>
+              <td class="fw-semibold">
+                {{ a.patient_name }}
+                {% if a.follow_up_of %}
+                  <span class="badge-followup ms-1">Follow-up</span>
+                {% endif %}
+              </td>
+              <td style="max-width: 340px;">
+                {{ a.symptoms or '—' }}
+              </td>
+              <td>
+                <span class="status-badge status-{{ a.status }}">{{ a.status.replace('_', ' ') }}</span>
+              </td>
+              <td class="text-end text-nowrap">
+                {% if a.status == 'checked_in' %}
+                  <a href="/doctor/exam/{{ a.id }}" class="btn btn-sm btn-teal">
+                    <i class="bi bi-clipboard2-pulse me-1"></i>Examine
+                  </a>
+                {% elif a.status == 'examined' %}
+                  <a href="/doctor/exam/{{ a.id }}" class="btn btn-sm btn-outline-teal">
+                    <i class="bi bi-pencil-square me-1"></i>Edit Exam
+                  </a>
+                {% elif a.status == 'assigned' %}
+                  <span class="small text-muted">Awaiting check-in</span>
+                {% else %}
+                  <span class="small text-muted">Completed</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <i class="bi bi-calendar-check empty-state-icon"></i>
+      <h3 class="h6 fw-semibold text-light mb-1">No Patients Scheduled Today</h3>
+      <p class="small mb-0">Assigned and checked-in appointments for today will appear here.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

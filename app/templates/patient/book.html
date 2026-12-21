@@ -1,14 +1,123 @@
-<!-- TEMPORARY, for testing only. -->
-<h1>Book</h1>
-{% for m in get_flashed_messages() %}<p>{{ m }}</p>{% endfor %}
-<form method="get">
-<select name="specialty_id">{% for s in specialties %}<option value="{{ s.id }}" {% if s.id|string == selected_specialty_id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select>
-<input type="date" name="appt_date" value="{{ selected_date }}" min="{{ min_date }}" max="{{ max_date }}">
-<button>Show times</button></form>
-{% if slots %}
-<form method="post">
-<input type="hidden" name="specialty_id" value="{{ selected_specialty_id }}">
-<input type="hidden" name="appt_date" value="{{ selected_date }}">
-{% for s in slots %}<label><input type="radio" name="time_slot_id" value="{{ s.id }}">{{ s.start_time }}</label>{% endfor %}
-<p><textarea name="symptoms"></textarea></p><button>Book</button></form>
+{% extends "base.html" %}
+
+{% block title %}Book Appointment{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Book an Appointment</h1>
+    <p class="page-subtitle">Choose a specialty and date within the next 14 days to view available clinic hours.</p>
+  </div>
+  <a href="/patient/appointments" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Back to My Appointments
+  </a>
+</div>
+
+<div class="clinic-card mb-4">
+  <div class="clinic-card-header">
+    <h2 class="clinic-card-title">
+      <span class="badge rounded-pill text-bg-dark border border-secondary-subtle">Step 1</span>
+      Select Specialty &amp; Date
+    </h2>
+  </div>
+  <div class="clinic-card-body">
+    <form method="get" action="/patient/book" class="row g-3 align-items-end">
+      <div class="col-md-5">
+        <label for="specialty_id" class="form-label">Specialty</label>
+        <select id="specialty_id" name="specialty_id" class="form-select" required>
+          <option value="">-- Choose a specialty --</option>
+          {% for s in specialties %}
+            <option value="{{ s.id }}" {% if s.id|string == selected_specialty_id %}selected{% endif %}>
+              {{ s.name }} — {{ "{:,}".format(s.consultation_fee) }} VND
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-md-4">
+        <label for="appt_date" class="form-label">Preferred Date</label>
+        <input
+          type="date"
+          id="appt_date"
+          name="appt_date"
+          class="form-control"
+          value="{{ selected_date }}"
+          min="{{ min_date }}"
+          max="{{ max_date }}"
+          required
+        >
+      </div>
+
+      <div class="col-md-3">
+        <button type="submit" class="btn btn-outline-teal w-100 py-2">
+          <i class="bi bi-search me-1"></i>Show Available Times
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if selected_specialty_id and selected_date %}
+  <div class="clinic-card">
+    <div class="clinic-card-header">
+      <h2 class="clinic-card-title">
+        <span class="badge rounded-pill text-bg-dark border border-secondary-subtle">Step 2</span>
+        Pick Time Slot &amp; Describe Symptoms
+      </h2>
+      <span class="small text-secondary">
+        <i class="bi bi-calendar3 me-1 text-teal"></i>{{ selected_date }}
+      </span>
+    </div>
+    <div class="clinic-card-body">
+      {% if slots %}
+        <form method="post" action="/patient/book">
+          <input type="hidden" name="specialty_id" value="{{ selected_specialty_id }}">
+          <input type="hidden" name="appt_date" value="{{ selected_date }}">
+
+          <div class="mb-4">
+            <label class="form-label d-block mb-2">Available Time Slots <span class="text-danger">*</span></label>
+            <div class="slot-grid">
+              {% for s in slots %}
+                <label class="slot-tile">
+                  <input type="radio" name="time_slot_id" value="{{ s.id }}" required>
+                  <span class="slot-tile-box">
+                    <span class="slot-tile-time">{{ s.start_time.strftime('%H:%M') }}</span>
+                    <span class="slot-tile-meta">{{ s.free }} {{ 'spot' if s.free == 1 else 'spots' }} left</span>
+                  </span>
+                </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label for="symptoms" class="form-label">Symptoms / Reason for Visit <span class="text-danger">*</span></label>
+            <textarea
+              id="symptoms"
+              name="symptoms"
+              rows="4"
+              maxlength="1000"
+              class="form-control"
+              placeholder="Briefly describe your symptoms, duration, or any concerns for the doctor..."
+              required
+            ></textarea>
+            <div class="form-text">Your booking starts as Pending until reception assigns an available doctor.</div>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2">
+            <a href="/patient/appointments" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-teal px-4">
+              <i class="bi bi-calendar-plus me-1"></i>Confirm Booking
+            </button>
+          </div>
+        </form>
+      {% else %}
+        <div class="empty-state">
+          <i class="bi bi-calendar-x empty-state-icon"></i>
+          <h3 class="h6 fw-semibold text-light mb-1">No Slots Available</h3>
+          <p class="small mb-0">All doctors for this specialty are booked or unavailable on {{ selected_date }}. Please choose another date.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
 {% endif %}
+{% endblock %}

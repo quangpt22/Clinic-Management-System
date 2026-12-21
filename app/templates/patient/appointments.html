@@ -1,12 +1,107 @@
-<!-- TEMPORARY, for testing only. -->
-<h1>My appointments</h1>
-{% for m in get_flashed_messages() %}<p>{{ m }}</p>{% endfor %}
-<a href="/patient/book">Book</a> <a href="/logout">Logout</a>
-<table border="1">
-{% for a in appointments %}
-<tr><td>{{ a.id }}</td><td>{{ a.appt_date }} {{ a.start_time }}</td><td>{{ a.specialty_name }}</td><td>{{ a.doctor_name or '-' }}</td><td>{{ a.status }}</td>
-<td><form method="post" action="/patient/appointments/{{ a.id }}/cancel"><button>Cancel</button></form>
-<a href="/patient/appointments/{{ a.id }}/reschedule">Reschedule</a>
-<a href="/patient/appointments/{{ a.id }}/results">Results</a></td></tr>
-{% endfor %}
-</table>
+{% extends "base.html" %}
+
+{% block title %}My Appointments{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">My Appointments</h1>
+    <p class="page-subtitle">Track upcoming visits, reschedule or cancel up to 2 hours ahead, and view examination results.</p>
+  </div>
+  <a href="/patient/book" class="btn btn-teal">
+    <i class="bi bi-plus-circle me-1"></i>Book Appointment
+  </a>
+</div>
+
+<div class="clinic-card">
+  <div class="clinic-card-header">
+    <h2 class="clinic-card-title">
+      <i class="bi bi-calendar2-week text-teal"></i>
+      Appointment History
+    </h2>
+    <span class="small text-secondary">{{ appointments|length }} total</span>
+  </div>
+
+  {% if appointments %}
+    <div class="table-responsive">
+      <table class="table table-hover clinic-table">
+        <thead>
+          <tr>
+            <th>Date &amp; Time</th>
+            <th>Specialty</th>
+            <th>Doctor</th>
+            <th>Symptoms</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in appointments %}
+            <tr>
+              <td class="text-nowrap">
+                <div class="fw-semibold">{{ a.appt_date }}</div>
+                <div class="small text-secondary">
+                  <i class="bi bi-clock me-1"></i>{{ a.start_time.strftime('%H:%M') if a.start_time else '-' }}
+                </div>
+                {% if a.follow_up_of %}
+                  <span class="badge-followup mt-1 d-inline-block">Follow-up</span>
+                {% endif %}
+              </td>
+              <td class="fw-medium">{{ a.specialty_name }}</td>
+              <td>
+                {% if a.doctor_name %}
+                  <span>Dr. {{ a.doctor_name }}</span>
+                {% else %}
+                  <span class="text-muted fst-italic">Unassigned</span>
+                {% endif %}
+              </td>
+              <td style="max-width: 260px;">
+                <div class="text-truncate" title="{{ a.symptoms or '' }}">{{ a.symptoms or '—' }}</div>
+              </td>
+              <td>
+                <span class="status-badge status-{{ a.status }}">{{ a.status.replace('_', ' ') }}</span>
+                {% if a.status == 'rejected' and a.reject_reason %}
+                  <div class="small text-danger mt-1">
+                    <i class="bi bi-info-circle me-1"></i>{{ a.reject_reason }}
+                  </div>
+                {% endif %}
+              </td>
+              <td class="text-end text-nowrap">
+                <div class="d-inline-flex gap-2 align-items-center">
+                  {% if a.status in ('pending', 'assigned') %}
+                    <a href="/patient/appointments/{{ a.id }}/reschedule" class="btn btn-sm btn-soft-info">
+                      <i class="bi bi-arrow-repeat me-1"></i>Reschedule
+                    </a>
+                    <form method="post" action="/patient/appointments/{{ a.id }}/cancel" class="d-inline" onsubmit="return confirm('Are you sure you want to cancel this appointment?');">
+                      <button type="submit" class="btn btn-sm btn-soft-danger">
+                        <i class="bi bi-x-circle me-1"></i>Cancel
+                      </button>
+                    </form>
+                  {% endif %}
+                  {% if a.status in ('examined', 'completed') %}
+                    <a href="/patient/appointments/{{ a.id }}/results" class="btn btn-sm btn-outline-teal">
+                      <i class="bi bi-file-medical me-1"></i>View Results
+                    </a>
+                  {% endif %}
+                  {% if a.status not in ('pending', 'assigned', 'examined', 'completed') %}
+                    <span class="small text-muted">—</span>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <i class="bi bi-calendar-plus empty-state-icon"></i>
+      <h3 class="h6 fw-semibold text-light mb-1">No Appointments Yet</h3>
+      <p class="small mb-3">You haven't booked any clinic visits yet.</p>
+      <a href="/patient/book" class="btn btn-teal btn-sm">
+        <i class="bi bi-plus-circle me-1"></i>Book Your First Visit
+      </a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

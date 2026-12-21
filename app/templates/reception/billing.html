@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Billing &amp; Pharmacy{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Billing &amp; Pharmacy</h1>
+    <p class="page-subtitle">Dispense prescribed medicines and process consultation invoices for examined appointments.</p>
+  </div>
+  <a href="/reception/queue" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-inbox me-1"></i>Back to Queue
+  </a>
+</div>
+
+<div class="clinic-card">
+  <div class="clinic-card-header">
+    <h2 class="clinic-card-title">
+      <i class="bi bi-receipt text-teal"></i>
+      Awaiting Dispensing &amp; Payment
+    </h2>
+    <span class="small text-secondary">{{ appointments|length }} appointment(s)</span>
+  </div>
+
+  {% if appointments %}
+    <div class="table-responsive">
+      <table class="table table-hover clinic-table">
+        <thead>
+          <tr>
+            <th>Date &amp; Time</th>
+            <th>Patient</th>
+            <th>Specialty</th>
+            <th>Doctor</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in appointments %}
+            <tr>
+              <td class="text-nowrap">
+                <div class="fw-semibold">{{ a.appt_date }}</div>
+                <div class="small text-secondary">
+                  <i class="bi bi-clock me-1"></i>{{ a.start_time.strftime('%H:%M') if a.start_time else '-' }}
+                </div>
+              </td>
+              <td class="fw-semibold">{{ a.patient_name }}</td>
+              <td>{{ a.specialty_name or '—' }}</td>
+              <td>{{ 'Dr. ' ~ a.doctor_name if a.doctor_name else '—' }}</td>
+              <td>
+                <span class="status-badge status-{{ a.status }}">{{ a.status.replace('_', ' ') }}</span>
+              </td>
+              <td class="text-end text-nowrap">
+                <div class="d-inline-flex gap-2">
+                  <a href="/reception/dispense/{{ a.id }}" class="btn btn-sm btn-outline-teal">
+                    <i class="bi bi-capsule me-1"></i>Dispense
+                  </a>
+                  <a href="/reception/invoice/{{ a.id }}" class="btn btn-sm btn-teal">
+                    <i class="bi bi-cash-coin me-1"></i>Invoice
+                  </a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <i class="bi bi-check2-all empty-state-icon"></i>
+      <h3 class="h6 fw-semibold text-light mb-1">No Unpaid Examinations</h3>
+      <p class="small mb-0">Examined appointments ready for pharmacy dispensing and checkout will appear here.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

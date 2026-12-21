@@ -1,25 +1,224 @@
-<!-- TEMPORARY, for testing only. Person 4 replaces this. -->
-{% for m in get_flashed_messages() %}<p><b>{{ m }}</b></p>{% endfor %}
-<h1>Exam: {{ appointment.patient_name }}</h1>
-<p>{{ appointment.appt_date }} {{ appointment.start_time }} - {{ appointment.symptoms }}</p>
-<h2>History</h2>
-<ul>{% for h in history %}<li>{{ h.appt_date }} {{ h.specialty_name }}: {{ h.diagnosis }}</li>{% endfor %}</ul>
-<form method="post">
-  <textarea name="diagnosis">{{ appointment.diagnosis or '' }}</textarea>
-  <textarea name="advice">{{ appointment.advice or '' }}</textarea>
-  {% for i in range(5) %}
-    {% set item = appointment.items[i] if i < appointment.items|length else None %}
-    <div>
-      <select name="medicine_id">
-        <option value=""></option>
+{% extends "base.html" %}
+
+{% block title %}Examination · {{ appointment.patient_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Clinical Examination</h1>
+    <p class="page-subtitle">Record diagnosis, medical advice, prescription items, and optional follow-up guidance.</p>
+  </div>
+  <a href="/doctor/patients" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Back to Today's Patients
+  </a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="clinic-card mb-4">
+      <div class="clinic-card-header">
+        <h2 class="clinic-card-title">
+          <i class="bi bi-person-vcard text-teal"></i>
+          Patient &amp; Visit Info
+        </h2>
+        <span class="status-badge status-{{ appointment.status }}">{{ appointment.status.replace('_', ' ') }}</span>
+      </div>
+      <div class="clinic-card-body d-flex flex-column gap-3">
+        <div class="info-kv">
+          <div class="info-kv-label">Patient</div>
+          <div class="info-kv-value">{{ appointment.patient_name }}</div>
+        </div>
+        <div class="info-kv">
+          <div class="info-kv-label">Appointment Slot</div>
+          <div class="info-kv-value">
+            {{ appointment.appt_date }} · {{ appointment.start_time.strftime('%H:%M') if appointment.start_time else '-' }}
+          </div>
+        </div>
+        <div class="info-kv">
+          <div class="info-kv-label">Specialty</div>
+          <div class="info-kv-value">{{ appointment.specialty_name }}</div>
+        </div>
+        <div class="info-kv">
+          <div class="info-kv-label">Reported Symptoms</div>
+          <div class="small text-light mt-1" style="white-space: pre-line;">{{ appointment.symptoms or 'No symptoms specified.' }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="clinic-card">
+      <div class="clinic-card-header">
+        <h2 class="clinic-card-title">
+          <i class="bi bi-journal-medical text-teal"></i>
+          Previous Visits
+        </h2>
+        <span class="small text-secondary">{{ history|length }}</span>
+      </div>
+      <div class="clinic-card-body">
+        {% if history %}
+          <div class="d-flex flex-column gap-2">
+            {% for h in history %}
+              <div class="info-kv">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="small fw-semibold text-teal">{{ h.appt_date }}</span>
+                  <span class="small text-muted">{{ h.specialty_name }}</span>
+                </div>
+                <div class="small text-light">{{ h.diagnosis or 'No diagnosis' }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="small text-muted mb-0">No previous examination records for this patient.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="clinic-card">
+      <div class="clinic-card-header">
+        <h2 class="clinic-card-title">
+          <i class="bi bi-clipboard2-pulse text-teal"></i>
+          Diagnosis &amp; Prescription
+        </h2>
+      </div>
+      <div class="clinic-card-body">
+        <form method="post" action="/doctor/exam/{{ appointment.id }}">
+          <div class="mb-3">
+            <label for="diagnosis" class="form-label">Diagnosis <span class="text-danger">*</span></label>
+            <textarea
+              id="diagnosis"
+              name="diagnosis"
+              rows="3"
+              class="form-control"
+              placeholder="Enter clinical diagnosis..."
+              required
+            >{{ appointment.diagnosis or '' }}</textarea>
+          </div>
+
+          <div class="mb-4">
+            <label for="advice" class="form-label">Doctor's Advice <span class="text-muted small">(optional)</span></label>
+            <textarea
+              id="advice"
+              name="advice"
+              rows="2"
+              class="form-control"
+              placeholder="Rest, hydration, dietary instructions, warning signs..."
+            >{{ appointment.advice or '' }}</textarea>
+          </div>
+
+          <div class="mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <label class="form-label mb-0">
+                <i class="bi bi-capsule me-1 text-teal"></i>Prescription Medicines <span class="text-muted small">(leave blank if none needed)</span>
+              </label>
+              <button type="button" id="addMedicineRowBtn" class="btn btn-sm btn-outline-teal">
+                <i class="bi bi-plus-lg me-1"></i>Add Row
+              </button>
+            </div>
+
+            <div class="d-none d-md-grid gap-2 mb-1 px-1 small text-muted fw-semibold" style="grid-template-columns: 2fr 90px 2fr;">
+              <div>Medicine (Current Stock)</div>
+              <div>Qty</div>
+              <div>Dosage Instructions</div>
+            </div>
+
+            {% set row_count = 5 if appointment.items|length < 5 else appointment.items|length %}
+            <div id="prescriptionRows" class="d-flex flex-column gap-2">
+              {% for i in range(row_count) %}
+                {% set item = appointment.items[i] if i < appointment.items|length else None %}
+                <div class="row g-2 align-items-center prescription-row">
+                  <div class="col-md-5">
+                    <select name="medicine_id" class="form-select form-select-sm">
+                      <option value="">-- Select medicine --</option>
+                      {% for m in medicines %}
+                        <option value="{{ m.id }}" {% if item and item.medicine_id == m.id %}selected{% endif %}>
+                          {{ m.name }} ({{ m.unit }} · Stock: {{ m.stock }})
+                        </option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <div class="col-4 col-md-2">
+                    <input
+                      type="number"
+                      name="quantity"
+                      min="1"
+                      class="form-control form-control-sm"
+                      placeholder="Qty"
+                      value="{{ item.quantity if item else '' }}"
+                    >
+                  </div>
+                  <div class="col-8 col-md-5">
+                    <input
+                      type="text"
+                      name="dosage"
+                      class="form-control form-control-sm"
+                      placeholder="e.g. 1 tablet twice daily after meals"
+                      value="{{ item.dosage if item else '' }}"
+                    >
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+            <div class="form-text mt-2">Stock is deducted only when reception dispenses the prescription. Avoid prescribing the same medicine twice.</div>
+          </div>
+
+          <div class="mb-4">
+            <label for="follow_up_note" class="form-label">Follow-up Note <span class="text-muted small">(optional, max 100 characters)</span></label>
+            <input
+              type="text"
+              id="follow_up_note"
+              name="follow_up_note"
+              maxlength="100"
+              class="form-control"
+              placeholder="e.g. Follow up in about 1 week"
+              value="{{ appointment.follow_up_note or '' }}"
+            >
+            <div class="form-text">Reception will coordinate with the patient to schedule the exact follow-up date and time.</div>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 pt-3 border-top border-secondary-subtle">
+            <a href="/doctor/patients" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-teal px-4">
+              <i class="bi bi-check2-circle me-1"></i>Save Examination
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<template id="medicineRowTemplate">
+  <div class="row g-2 align-items-center prescription-row">
+    <div class="col-md-5">
+      <select name="medicine_id" class="form-select form-select-sm">
+        <option value="">-- Select medicine --</option>
         {% for m in medicines %}
-          <option value="{{ m.id }}" {% if item and item.medicine_id == m.id %}selected{% endif %}>{{ m.name }} ({{ m.stock }})</option>
+          <option value="{{ m.id }}">{{ m.name }} ({{ m.unit }} · Stock: {{ m.stock }})</option>
         {% endfor %}
       </select>
-      <input type="number" name="quantity" min="1" value="{{ item.quantity if item else '' }}">
-      <input name="dosage" value="{{ item.dosage if item else '' }}">
     </div>
-  {% endfor %}
-  <input name="follow_up_note" maxlength="100" value="{{ appointment.follow_up_note or '' }}" placeholder="khoảng 1 tuần">
-  <button>Save</button>
-</form>
+    <div class="col-4 col-md-2">
+      <input type="number" name="quantity" min="1" class="form-control form-control-sm" placeholder="Qty">
+    </div>
+    <div class="col-8 col-md-5">
+      <input type="text" name="dosage" class="form-control form-control-sm" placeholder="e.g. 1 tablet twice daily after meals">
+    </div>
+  </div>
+</template>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const addBtn = document.getElementById('addMedicineRowBtn');
+    const container = document.getElementById('prescriptionRows');
+    const tpl = document.getElementById('medicineRowTemplate');
+    if (addBtn && container && tpl) {
+      addBtn.addEventListener('click', function () {
+        container.appendChild(tpl.content.cloneNode(true));
+      });
+    }
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}Invoice #{{ invoice.id or appointment.id }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Consultation Invoice</h1>
+    <p class="page-subtitle">Summary of consultation fee and dispensed medications for appointment #{{ appointment.id }}.</p>
+  </div>
+  <a href="/reception/billing" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Back to Billing
+  </a>
+</div>
+
+<div class="clinic-card mb-4">
+  <div class="clinic-card-header">
+    <h2 class="clinic-card-title">
+      <i class="bi bi-receipt-cutoff text-teal"></i>
+      Invoice Summary
+    </h2>
+    <span class="status-badge status-{{ invoice.payment_status }}">{{ invoice.payment_status }}</span>
+  </div>
+
+  <div class="clinic-card-body">
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6 col-lg-3">
+        <div class="info-kv">
+          <div class="info-kv-label">Patient</div>
+          <div class="info-kv-value">{{ appointment.patient_name }}</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="info-kv">
+          <div class="info-kv-label">Specialty</div>
+          <div class="info-kv-value">{{ appointment.specialty_name or '—' }}</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="info-kv">
+          <div class="info-kv-label">Attending Doctor</div>
+          <div class="info-kv-value">{{ 'Dr. ' ~ appointment.doctor_name if appointment.doctor_name else '—' }}</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="info-kv">
+          <div class="info-kv-label">Visit Date</div>
+          <div class="info-kv-value">{{ appointment.appt_date }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-responsive rounded border border-secondary-subtle overflow-hidden">
+      <table class="table clinic-table">
+        <thead>
+          <tr>
+            <th>Item Description</th>
+            <th class="text-end">Qty</th>
+            <th class="text-end">Unit Price</th>
+            <th class="text-end">Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="fw-semibold">
+              <i class="bi bi-clipboard2-pulse me-2 text-teal"></i>Consultation Fee ({{ appointment.specialty_name or 'Clinic Visit' }})
+            </td>
+            <td class="text-end">1</td>
+            <td class="text-end text-nowrap">{{ "{:,}".format(invoice.consultation_fee) }} VND</td>
+            <td class="text-end fw-semibold text-nowrap">{{ "{:,}".format(invoice.consultation_fee) }} VND</td>
+          </tr>
+          {% for item in items %}
+            <tr>
+              <td>
+                <span class="fw-medium">{{ item.medicine_name }}</span>
+                {% if item.buy_outside %}
+                  <span class="badge-outside ms-2">Buy outside</span>
+                {% endif %}
+              </td>
+              <td class="text-end">{{ item.quantity }}</td>
+              <td class="text-end text-nowrap">
+                {% if item.buy_outside %}
+                  <span class="text-muted">—</span>
+                {% elif item.unit_price is not none %}
+                  {{ "{:,}".format(item.unit_price) }} VND
+                {% else %}
+                  <span class="text-muted">Pending</span>
+                {% endif %}
+              </td>
+              <td class="text-end text-nowrap fw-medium">
+                {% if item.buy_outside or item.unit_price is none %}
+                  <span class="text-muted">0 VND</span>
+                {% else %}
+                  {{ "{:,}".format(item.unit_price * item.quantity) }} VND
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr style="background-color: var(--bg-elevated);">
+            <th colspan="3" class="text-end py-3 fs-6">Total Amount Due</th>
+            <th class="text-end py-3 fs-5 text-teal text-nowrap">{{ "{:,}".format(invoice.total) }} VND</th>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-4 pt-3 border-top border-secondary-subtle">
+      {% if invoice.payment_status == 'paid' %}
+        <div class="d-flex align-items-center gap-2 text-success">
+          <i class="bi bi-check-circle-fill fs-5"></i>
+          <div>
+            <div class="fw-semibold">Payment Completed</div>
+            {% if invoice.paid_at %}
+              <div class="small text-secondary">Paid at {{ invoice.paid_at }}</div>
+            {% endif %}
+          </div>
+        </div>
+        <a href="/reception/billing" class="btn btn-outline-teal">Return to Billing</a>
+      {% else %}
+        <div class="small text-secondary">
+          <i class="bi bi-info-circle me-1"></i>Confirming payment marks this invoice as Paid and completes the appointment.
+        </div>
+        <form method="post" action="/reception/pay" class="m-0" onsubmit="return confirm('Confirm full payment of {{ '{:,}'.format(invoice.total) }} VND?');">
+          <input type="hidden" name="appointment_id" value="{{ appointment.id }}">
+          <button type="submit" class="btn btn-teal px-4 py-2">
+            <i class="bi bi-cash-coin me-1"></i>Confirm Payment ({{ "{:,}".format(invoice.total) }} VND)
+          </button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

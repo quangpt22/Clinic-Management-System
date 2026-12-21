@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}MedCore Clinic{% endblock %} · Clinic Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  {% set role = session.get('role') %}
+  {% set full_name = session.get('full_name') %}
+  {% set path = request.path %}
+
+  <nav class="navbar navbar-expand-lg clinic-navbar sticky-top">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+        <span class="brand-mark">
+          <i class="bi bi-heart-pulse-fill"></i>
+        </span>
+        <span class="brand-text">MedCore <span class="brand-sub">Clinic</span></span>
+      </a>
+
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-1">
+          {% if role == 'patient' %}
+            <li class="nav-item">
+              <a class="nav-link {% if path.startswith('/patient/appointments') %}active{% endif %}" href="/patient/appointments">
+                <i class="bi bi-calendar-check me-1"></i>My Appointments
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if path.startswith('/patient/book') %}active{% endif %}" href="/patient/book">
+                <i class="bi bi-plus-circle me-1"></i>Book Appointment
+              </a>
+            </li>
+          {% elif role == 'receptionist' %}
+            <li class="nav-item">
+              <a class="nav-link {% if path.startswith('/reception/queue') or path.startswith('/reception/follow-up') %}active{% endif %}" href="/reception/queue">
+                <i class="bi bi-inbox me-1"></i>Queue
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if path.startswith('/reception/billing') or path.startswith('/reception/dispense') or path.startswith('/reception/invoice') %}active{% endif %}" href="/reception/billing">
+                <i class="bi bi-receipt me-1"></i>Billing &amp; Pharmacy
+              </a>
+            </li>
+          {% elif role == 'doctor' %}
+            <li class="nav-item">
+              <a class="nav-link {% if path.startswith('/doctor/patients') or path.startswith('/doctor/exam') %}active{% endif %}" href="/doctor/patients">
+                <i class="bi bi-people me-1"></i>Today's Patients
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if path.startswith('/doctor/schedule') %}active{% endif %}" href="/doctor/schedule">
+                <i class="bi bi-clock-history me-1"></i>My Schedule
+              </a>
+            </li>
+          {% elif role == 'admin' %}
+            <li class="nav-item">
+              <a class="nav-link {% if path.startswith('/admin/users') %}active{% endif %}" href="/admin/users">
+                <i class="bi bi-person-badge me-1"></i>Users
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if path.startswith('/admin/medicines') %}active{% endif %}" href="/admin/medicines">
+                <i class="bi bi-capsule me-1"></i>Medicines
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if path.startswith('/admin/statistics') %}active{% endif %}" href="/admin/statistics">
+                <i class="bi bi-bar-chart-line me-1"></i>Statistics
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if path.startswith('/system/end-of-day') %}active{% endif %}" href="/system/end-of-day">
+                <i class="bi bi-moon-stars me-1"></i>End of Day
+              </a>
+            </li>
+          {% else %}
+            <li class="nav-item">
+              <a class="nav-link {% if path == '/login' %}active{% endif %}" href="/login">
+                <i class="bi bi-box-arrow-in-right me-1"></i>Login
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if path == '/register' %}active{% endif %}" href="/register">
+                <i class="bi bi-person-plus me-1"></i>Register
+              </a>
+            </li>
+          {% endif %}
+        </ul>
+
+        {% if role %}
+          <div class="d-flex align-items-center gap-3 nav-user-area">
+            <div class="d-flex align-items-center gap-2">
+              <span class="user-avatar">
+                {{ (full_name or 'U')[0]|upper }}
+              </span>
+              <div class="lh-sm">
+                <div class="user-name">{{ full_name }}</div>
+                <span class="role-chip role-{{ role }}">{{ role|capitalize }}</span>
+              </div>
+            </div>
+            <a href="/logout" class="btn btn-sm btn-outline-secondary btn-logout">
+              <i class="bi bi-box-arrow-right me-1"></i>Logout
+            </a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  <main class="clinic-main py-4">
+    <div class="container">
+      {% with messages = get_flashed_messages() %}
+        {% if messages %}
+          <div class="flash-stack mb-4">
+            {% for message in messages %}
+              {% set lower = message|lower %}
+              {% set is_error = (
+                'cannot' in lower or 'wrong' in lower or 'not found' in lower
+                or 'required' in lower or 'invalid' in lower or 'already' in lower
+                or 'please choose' in lower or 'please describe' in lower
+                or 'please write' in lower or 'must be' in lower or 'too long' in lower
+                or 'unknown' in lower or 'not available' in lower or 'only ' in lower
+                or 'phải' in lower or 'error' in lower or 'failed' in lower
+                or 'twice' in lower or 'negative' in lower or 'empty' in lower
+              ) %}
+              <div class="alert clinic-alert {{ 'clinic-alert-danger' if is_error else 'clinic-alert-success' }} alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+                <i class="bi {{ 'bi-exclamation-triangle-fill' if is_error else 'bi-check-circle-fill' }} flex-shrink-0"></i>
+                <div class="flex-grow-1">{{ message }}</div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <footer class="clinic-footer mt-auto py-3">
+    <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small text-secondary">
+      <div><i class="bi bi-hospital me-1 text-teal"></i>MedCore Clinic Management System</div>
+      <div>Hours: 07:00–11:00 &amp; 13:00–20:00 · General Practice · Dentistry · Ophthalmology · ENT</div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

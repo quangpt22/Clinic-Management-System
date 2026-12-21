@@ -1,0 +1,651 @@
+/* ==========================================================================
+   MedCore Clinic — Dark Medical Design System
+   Calm slate surfaces, clinical teal accent, readable contrast
+   ========================================================================== */
+
+:root {
+  --bg-canvas: #0d131a;
+  --bg-surface: #141d26;
+  --bg-elevated: #1a2531;
+  --bg-hover: #202e3d;
+  --border-subtle: #243342;
+  --border-strong: #32465a;
+
+  --text-primary: #e6edf3;
+  --text-secondary: #9fb0c3;
+  --text-muted: #76889c;
+
+  --accent-teal: #14b8a6;
+  --accent-teal-hover: #0d9488;
+  --accent-teal-soft: rgba(20, 184, 166, 0.14);
+  --accent-sky: #38bdf8;
+  --accent-sky-soft: rgba(56, 189, 248, 0.14);
+  --accent-amber: #fbbf24;
+  --accent-amber-soft: rgba(251, 191, 36, 0.14);
+  --accent-violet: #a78bfa;
+  --accent-violet-soft: rgba(167, 139, 250, 0.14);
+  --accent-emerald: #34d399;
+  --accent-emerald-soft: rgba(52, 211, 153, 0.14);
+  --accent-danger: #f87171;
+  --accent-danger-soft: rgba(248, 113, 113, 0.14);
+  --accent-slate: #94a3b8;
+  --accent-slate-soft: rgba(148, 163, 184, 0.16);
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.25);
+
+  --bs-body-bg: var(--bg-canvas);
+  --bs-body-color: var(--text-primary);
+  --bs-border-color: var(--border-subtle);
+  --bs-primary: var(--accent-teal);
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -15%, rgba(20, 184, 166, 0.08), transparent 65%);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+.clinic-main {
+  flex: 1 0 auto;
+}
+
+.text-teal {
+  color: var(--accent-teal) !important;
+}
+
+/* ---------- Navbar ---------- */
+.clinic-navbar {
+  background-color: rgba(16, 24, 33, 0.9);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-subtle);
+  padding-top: 0.65rem;
+  padding-bottom: 0.65rem;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 0.6rem;
+  background: linear-gradient(135deg, #14b8a6, #0284c7);
+  color: #081217;
+  font-size: 1.05rem;
+  box-shadow: 0 4px 12px rgba(20, 184, 166, 0.25);
+}
+
+.brand-text {
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+
+.brand-sub {
+  font-weight: 500;
+  color: var(--accent-teal);
+}
+
+.clinic-navbar .nav-link {
+  color: var(--text-secondary);
+  font-weight: 500;
+  font-size: 0.92rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: var(--radius-sm);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.clinic-navbar .nav-link:hover {
+  color: var(--text-primary);
+  background-color: var(--bg-elevated);
+}
+
+.clinic-navbar .nav-link.active {
+  color: var(--accent-teal);
+  background-color: var(--accent-teal-soft);
+}
+
+.user-avatar {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  color: var(--accent-teal);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.user-name {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.role-chip {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.role-chip.role-doctor { color: var(--accent-sky); }
+.role-chip.role-receptionist { color: var(--accent-amber); }
+.role-chip.role-admin { color: var(--accent-violet); }
+.role-chip.role-patient { color: var(--accent-teal); }
+
+.btn-logout {
+  border-color: var(--border-strong);
+  color: var(--text-secondary);
+}
+
+.btn-logout:hover {
+  background-color: var(--accent-danger-soft);
+  border-color: rgba(248, 113, 113, 0.45);
+  color: var(--accent-danger);
+}
+
+/* ---------- Page Header ---------- */
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.page-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.25rem;
+  color: var(--text-primary);
+}
+
+.page-subtitle {
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  margin-bottom: 0;
+}
+
+/* ---------- Cards & Panels ---------- */
+.clinic-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.clinic-card-header {
+  background-color: var(--bg-elevated);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 0.95rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.clinic-card-title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.clinic-card-body {
+  padding: 1.25rem;
+}
+
+/* ---------- Stat KPI Cards ---------- */
+.kpi-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 1.15rem 1.25rem;
+  height: 100%;
+  transition: border-color 0.15s ease;
+}
+
+.kpi-card:hover {
+  border-color: var(--border-strong);
+}
+
+.kpi-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: 0.35rem;
+}
+
+.kpi-value {
+  font-size: 1.65rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.kpi-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+}
+
+/* ---------- Buttons ---------- */
+.btn-teal {
+  background-color: var(--accent-teal);
+  border-color: var(--accent-teal);
+  color: #061312;
+  font-weight: 600;
+}
+
+.btn-teal:hover,
+.btn-teal:focus {
+  background-color: var(--accent-teal-hover);
+  border-color: var(--accent-teal-hover);
+  color: #ffffff;
+}
+
+.btn-outline-teal {
+  color: var(--accent-teal);
+  border-color: rgba(20, 184, 166, 0.45);
+  background-color: transparent;
+  font-weight: 500;
+}
+
+.btn-outline-teal:hover {
+  background-color: var(--accent-teal-soft);
+  border-color: var(--accent-teal);
+  color: var(--accent-teal);
+}
+
+.btn-soft-danger {
+  color: var(--accent-danger);
+  background-color: var(--accent-danger-soft);
+  border: 1px solid rgba(248, 113, 113, 0.3);
+  font-weight: 500;
+}
+
+.btn-soft-danger:hover {
+  background-color: rgba(248, 113, 113, 0.24);
+  border-color: var(--accent-danger);
+  color: #fecaca;
+}
+
+.btn-soft-info {
+  color: var(--accent-sky);
+  background-color: var(--accent-sky-soft);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  font-weight: 500;
+}
+
+.btn-soft-info:hover {
+  background-color: rgba(56, 189, 248, 0.24);
+  border-color: var(--accent-sky);
+  color: #e0f2fe;
+}
+
+/* ---------- Forms ---------- */
+.form-label {
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 0.4rem;
+}
+
+.form-control,
+.form-select {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  border-radius: var(--radius-sm);
+  padding: 0.58rem 0.85rem;
+  font-size: 0.93rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+  background-color: #1e2b38;
+  border-color: var(--accent-teal);
+  color: var(--text-primary);
+  box-shadow: 0 0 0 0.2rem rgba(20, 184, 166, 0.2);
+}
+
+.form-control::placeholder {
+  color: var(--text-muted);
+}
+
+.form-text {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+/* ---------- Alerts / Flash Messages ---------- */
+.clinic-alert {
+  border-radius: var(--radius-md);
+  border-width: 1px;
+  font-size: 0.93rem;
+  font-weight: 500;
+  padding: 0.85rem 1.1rem;
+}
+
+.clinic-alert-success {
+  background-color: rgba(20, 184, 166, 0.13);
+  border-color: rgba(20, 184, 166, 0.38);
+  color: #99f6e4;
+}
+
+.clinic-alert-danger {
+  background-color: rgba(248, 113, 113, 0.13);
+  border-color: rgba(248, 113, 113, 0.38);
+  color: #fecaca;
+}
+
+/* ---------- Tables ---------- */
+.clinic-table {
+  margin-bottom: 0;
+  color: var(--text-primary);
+  --bs-table-bg: transparent;
+  --bs-table-hover-bg: var(--bg-hover);
+  --bs-table-border-color: var(--border-subtle);
+}
+
+.clinic-table thead th {
+  background-color: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.clinic-table tbody td {
+  padding: 0.85rem 1rem;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.92rem;
+}
+
+.clinic-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Highlight insufficient stock rows in red (Dispense & Inventory) */
+.row-insufficient-stock,
+.row-insufficient-stock > td {
+  background-color: rgba(248, 113, 113, 0.13) !important;
+  color: #fecaca !important;
+}
+
+/* ---------- Status Badges ---------- */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.68rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.status-badge::before {
+  content: "";
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+.status-pending { background-color: var(--accent-amber-soft); color: var(--accent-amber); }
+.status-assigned { background-color: var(--accent-sky-soft); color: var(--accent-sky); }
+.status-checked_in { background-color: var(--accent-teal-soft); color: var(--accent-teal); }
+.status-examined { background-color: var(--accent-violet-soft); color: var(--accent-violet); }
+.status-completed,
+.status-paid { background-color: var(--accent-emerald-soft); color: var(--accent-emerald); }
+.status-rejected,
+.status-unpaid { background-color: var(--accent-danger-soft); color: var(--accent-danger); }
+.status-cancelled,
+.status-no_show { background-color: var(--accent-slate-soft); color: var(--accent-slate); }
+
+.badge-followup {
+  background-color: var(--accent-violet-soft);
+  color: var(--accent-violet);
+  border: 1px solid rgba(167, 139, 250, 0.3);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+}
+
+.badge-outside {
+  background-color: var(--accent-amber-soft);
+  color: var(--accent-amber);
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+}
+
+/* ---------- Interactive Time Slot Tiles (Radio & Checkbox) ---------- */
+.slot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+  gap: 0.65rem;
+}
+
+.slot-tile {
+  position: relative;
+  display: block;
+  cursor: pointer;
+  margin: 0;
+}
+
+.slot-tile input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.slot-tile-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 0.6rem;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  transition: all 0.15s ease;
+  text-align: center;
+}
+
+.slot-tile:hover .slot-tile-box {
+  border-color: var(--accent-teal);
+  background-color: var(--bg-hover);
+}
+
+.slot-tile input:checked + .slot-tile-box {
+  background-color: var(--accent-teal-soft);
+  border-color: var(--accent-teal);
+  box-shadow: 0 0 0 1px var(--accent-teal);
+}
+
+.slot-tile-time {
+  font-weight: 700;
+  font-size: 0.96rem;
+  color: var(--text-primary);
+}
+
+.slot-tile input:checked + .slot-tile-box .slot-tile-time {
+  color: var(--accent-teal);
+}
+
+.slot-tile-meta {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 0.15rem;
+}
+
+/* ---------- Declared Schedule Chips ---------- */
+.schedule-day-group {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-elevated);
+  padding: 0.9rem 1rem;
+}
+
+.slot-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.55rem 0.35rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.slot-chip-del {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  padding: 0.1rem 0.25rem;
+  border-radius: 0.25rem;
+  line-height: 1;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.slot-chip-del:hover {
+  color: var(--accent-danger);
+  background-color: var(--accent-danger-soft);
+}
+
+/* ---------- Auth Layout ---------- */
+.auth-wrapper {
+  max-width: 440px;
+  margin: 2rem auto;
+}
+
+.auth-wrapper-wide {
+  max-width: 680px;
+  margin: 1.5rem auto;
+}
+
+.auth-hero-icon {
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 0.9rem;
+  background: linear-gradient(135deg, rgba(20, 184, 166, 0.22), rgba(56, 189, 248, 0.18));
+  border: 1px solid rgba(20, 184, 166, 0.35);
+  color: var(--accent-teal);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+}
+
+/* ---------- Empty State ---------- */
+.empty-state {
+  text-align: center;
+  padding: 2.75rem 1.5rem;
+  color: var(--text-secondary);
+}
+
+.empty-state-icon {
+  font-size: 2.25rem;
+  color: var(--text-muted);
+  margin-bottom: 0.6rem;
+  display: inline-block;
+}
+
+/* ---------- Clinical Summary Boxes ---------- */
+.info-kv {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1rem;
+  height: 100%;
+}
+
+.info-kv-label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: 0.25rem;
+}
+
+.info-kv-value {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.followup-callout {
+  background-color: var(--accent-violet-soft);
+  border: 1px solid rgba(167, 139, 250, 0.35);
+  border-radius: var(--radius-md);
+  padding: 0.95rem 1.15rem;
+  color: #ddd6fe;
+}
+
+/* ---------- Progress Bar (Statistics) ---------- */
+.clinic-progress {
+  height: 0.55rem;
+  background-color: var(--bg-elevated);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.clinic-progress-bar {
+  background-color: var(--accent-teal);
+  border-radius: 999px;
+}
+
+/* ---------- Footer ---------- */
+.clinic-footer {
+  border-top: 1px solid var(--border-subtle);
+  background-color: rgba(16, 24, 33, 0.7);
+}

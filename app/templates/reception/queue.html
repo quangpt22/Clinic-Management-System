@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+
+{% block title %}Reception Queue{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Reception Desk</h1>
+    <p class="page-subtitle">Assign doctors to pending requests, check in today's arrivals, and schedule doctor-recommended follow-ups.</p>
+  </div>
+  <a href="/reception/billing" class="btn btn-outline-teal btn-sm">
+    <i class="bi bi-receipt me-1"></i>Billing &amp; Pharmacy
+  </a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="kpi-card">
+      <div class="kpi-label">Pending Assignment</div>
+      <div class="kpi-value" style="color: var(--accent-amber);">{{ pending|length }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="kpi-card">
+      <div class="kpi-label">Today's Appointments</div>
+      <div class="kpi-value text-teal">{{ today|length }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="kpi-card">
+      <div class="kpi-label">Follow-ups Needed</div>
+      <div class="kpi-value" style="color: var(--accent-violet);">{{ follow_ups|length }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- 1. Pending Appointments -->
+<div class="clinic-card mb-4">
+  <div class="clinic-card-header">
+    <h2 class="clinic-card-title">
+      <i class="bi bi-hourglass-split text-warning"></i>
+      Pending Requests
+    </h2>
+    <span class="small text-secondary">{{ pending|length }} awaiting review</span>
+  </div>
+
+  {% if pending %}
+    <div class="table-responsive">
+      <table class="table table-hover clinic-table">
+        <thead>
+          <tr>
+            <th>Date &amp; Time</th>
+            <th>Patient</th>
+            <th>Specialty</th>
+            <th>Symptoms</th>
+            <th style="min-width: 240px;">Assign Doctor</th>
+            <th style="min-width: 230px;">Reject Request</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in pending %}
+            <tr>
+              <td class="text-nowrap">
+                <div class="fw-semibold">{{ a.appt_date }}</div>
+                <div class="small text-secondary">
+                  <i class="bi bi-clock me-1"></i>{{ a.start_time.strftime('%H:%M') if a.start_time else '-' }}
+                </div>
+              </td>
+              <td class="fw-semibold">{{ a.patient_name }}</td>
+              <td>{{ a.specialty_name }}</td>
+              <td style="max-width: 220px;">
+                <div class="small">{{ a.symptoms or '—' }}</div>
+              </td>
+              <td>
+                {% if a.doctors %}
+                  <form method="post" action="/reception/assign" class="d-flex gap-2 align-items-center">
+                    <input type="hidden" name="appointment_id" value="{{ a.id }}">
+                    <select name="doctor_id" class="form-select form-select-sm" required>
+                      {% for d in a.doctors %}
+                        <option value="{{ d.id }}">Dr. {{ d.full_name }}</option>
+                      {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-sm btn-teal text-nowrap">Assign</button>
+                  </form>
+                {% else %}
+                  <span class="status-badge status-rejected">No available doctors</span>
+                {% endif %}
+              </td>
+              <td>
+                <form method="post" action="/reception/reject" class="d-flex gap-2 align-items-center">
+                  <input type="hidden" name="appointment_id" value="{{ a.id }}">
+                  <input type="text" name="reason" class="form-control form-control-sm" placeholder="Rejection reason..." required>
+                  <button type="submit" class="btn btn-sm btn-soft-danger text-nowrap">Reject</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <i class="bi bi-check2-circle empty-state-icon"></i>
+      <h3 class="h6 fw-semibold text-light mb-1">All Caught Up</h3>
+      <p class="small mb-0">No pending booking requests at the moment.</p>
+    </div>
+  {% endif %}
+</div>
+
+<!-- 2. Today's Schedule & Check-in -->
+<div class="clinic-card mb-4">
+  <div class="clinic-card-header">
+    <h2 class="clinic-card-title">
+      <i class="bi bi-calendar-day text-teal"></i>
+      Today's Appointments
+    </h2>
+    <span class="small text-secondary">{{ today|length }} scheduled today</span>
+  </div>
+
+  {% if today %}
+    <div class="table-responsive">
+      <table class="table table-hover clinic-table">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Patient</th>
+            <th>Doctor</th>
+            <th>Status</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in today %}
+            <tr>
+              <td class="fw-semibold text-nowrap">
+                <i class="bi bi-clock me-1 text-teal"></i>{{ a.start_time.strftime('%H:%M') if a.start_time else '-' }}
+              </td>
+              <td class="fw-semibold">
+                {{ a.patient_name }}
+                {% if a.follow_up_of %}
+                  <span class="badge-followup ms-1">Follow-up</span>
+                {% endif %}
+              </td>
+              <td>{{ 'Dr. ' ~ a.doctor_name if a.doctor_name else 'Unassigned' }}</td>
+              <td>
+                <span class="status-badge status-{{ a.status }}">{{ a.status.replace('_', ' ') }}</span>
+              </td>
+              <td class="text-end">
+                {% if a.status == 'assigned' %}
+                  <form method="post" action="/reception/checkin" class="d-inline">
+                    <input type="hidden" name="appointment_id" value="{{ a.id }}">
+                    <button type="submit" class="btn btn-sm btn-teal">
+                      <i class="bi bi-person-check me-1"></i>Check In
+                    </button>
+                  </form>
+                {% else %}
+                  <span class="small text-muted">—</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <i class="bi bi-calendar-x empty-state-icon"></i>
+      <h3 class="h6 fw-semibold text-light mb-1">No Appointments Today</h3>
+      <p class="small mb-0">Assigned visits for today will appear here for front-desk check-in.</p>
+    </div>
+  {% endif %}
+</div>
+
+<!-- 3. Follow-ups Needed -->
+<div class="clinic-card">
+  <div class="clinic-card-header">
+    <h2 class="clinic-card-title">
+      <i class="bi bi-calendar-heart" style="color: var(--accent-violet);"></i>
+      Follow-up Scheduling Queue
+    </h2>
+    <span class="small text-secondary">{{ follow_ups|length }} pending follow-up(s)</span>
+  </div>
+
+  {% if follow_ups %}
+    <div class="table-responsive">
+      <table class="table table-hover clinic-table">
+        <thead>
+          <tr>
+            <th>Patient</th>
+            <th>Specialty</th>
+            <th>Doctor's Follow-up Note</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in follow_ups %}
+            <tr>
+              <td class="fw-semibold">{{ a.patient_name }}</td>
+              <td>{{ a.specialty_name or '—' }}</td>
+              <td>
+                <span class="text-light">{{ a.follow_up_note }}</span>
+              </td>
+              <td class="text-end text-nowrap">
+                <a href="/reception/follow-up/{{ a.id }}" class="btn btn-sm btn-outline-teal">
+                  <i class="bi bi-calendar-plus me-1"></i>Schedule Follow-up
+                </a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <i class="bi bi-calendar-heart empty-state-icon"></i>
+      <h3 class="h6 fw-semibold text-light mb-1">No Pending Follow-ups</h3>
+      <p class="small mb-0">Patients with a doctor's follow-up recommendation will appear here.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
