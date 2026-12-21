@@ -1,3 +1,114 @@
-<!-- TEMPORARY -->
-<ul>{% for status, n in stats["by_status"].items() %}<li>{{ status }}: {{ n }}</li>{% endfor %}</ul>
-<p>Revenue: {{ stats["revenue"] }} VND</p>
+{% extends "base.html" %}
+
+{% block title %}Statistics{% endblock %}
+
+{% block content %}
+{% set by_status = stats["by_status"] %}
+{% set total_appointments = by_status.values()|sum %}
+{% set all_statuses = ['pending', 'assigned', 'checked_in', 'examined', 'completed', 'rejected', 'cancelled', 'no_show'] %}
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Clinic Statistics</h1>
+    <p class="page-subtitle">Appointment distribution across workflow statuses and total collected revenue.</p>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi-card">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="kpi-label">Total Paid Revenue</div>
+          <div class="kpi-value text-teal">{{ "{:,}".format(stats["revenue"]) }} <span class="fs-6 fw-medium text-secondary">VND</span></div>
+        </div>
+        <span class="kpi-icon" style="background-color: var(--accent-teal-soft); color: var(--accent-teal);">
+          <i class="bi bi-cash-stack"></i>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi-card">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="kpi-label">Total Appointments</div>
+          <div class="kpi-value">{{ total_appointments }}</div>
+        </div>
+        <span class="kpi-icon" style="background-color: var(--accent-sky-soft); color: var(--accent-sky);">
+          <i class="bi bi-calendar2-check"></i>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi-card">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="kpi-label">Completed Visits</div>
+          <div class="kpi-value" style="color: var(--accent-emerald);">{{ by_status.get('completed', 0) }}</div>
+        </div>
+        <span class="kpi-icon" style="background-color: var(--accent-emerald-soft); color: var(--accent-emerald);">
+          <i class="bi bi-check2-all"></i>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi-card">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="kpi-label">Pending Queue</div>
+          <div class="kpi-value" style="color: var(--accent-amber);">{{ by_status.get('pending', 0) }}</div>
+        </div>
+        <span class="kpi-icon" style="background-color: var(--accent-amber-soft); color: var(--accent-amber);">
+          <i class="bi bi-hourglass-split"></i>
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="clinic-card">
+  <div class="clinic-card-header">
+    <h2 class="clinic-card-title">
+      <i class="bi bi-bar-chart-line text-teal"></i>
+      Appointments by Status
+    </h2>
+    <span class="small text-secondary">{{ total_appointments }} total</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table clinic-table">
+      <thead>
+        <tr>
+          <th style="width: 190px;">Status</th>
+          <th style="width: 110px;" class="text-end">Count</th>
+          <th style="width: 100px;" class="text-end">Share</th>
+          <th>Distribution</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for status in all_statuses %}
+          {% set count = by_status.get(status, 0) %}
+          {% set pct = (count * 100 / total_appointments)|round(1) if total_appointments > 0 else 0 %}
+          <tr>
+            <td>
+              <span class="status-badge status-{{ status }}">{{ status.replace('_', ' ') }}</span>
+            </td>
+            <td class="text-end fw-semibold">{{ count }}</td>
+            <td class="text-end text-secondary">{{ pct }}%</td>
+            <td>
+              <div class="clinic-progress">
+                <div class="clinic-progress-bar" style="width: {{ pct }}%;"></div>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Schedule Follow-up{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Schedule Follow-up Appointment</h1>
+    <p class="page-subtitle">Coordinate with the patient to select an available date, slot, and doctor. Follow-ups are confirmed as Assigned immediately.</p>
+  </div>
+  <a href="/reception/queue" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Back to Queue
+  </a>
+</div>
+
+<div class="clinic-card mb-4">
+  <div class="clinic-card-header">
+    <h2 class="clinic-card-title">
+      <i class="bi bi-person-vcard text-teal"></i>
+      Original Visit &amp; Doctor's Recommendation
+    </h2>
+  </div>
+  <div class="clinic-card-body">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <div class="info-kv">
+          <div class="info-kv-label">Patient</div>
+          <div class="info-kv-value">{{ appointment.patient_name }}</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="info-kv">
+          <div class="info-kv-label">Specialty</div>
+          <div class="info-kv-value">{{ appointment.specialty_name or '—' }}</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="info-kv">
+          <div class="info-kv-label">Original Doctor</div>
+          <div class="info-kv-value">{{ 'Dr. ' ~ appointment.doctor_name if appointment.doctor_name else '—' }}</div>
+        </div>
+      </div>
+    </div>
+
+    {% if appointment.follow_up_note %}
+      <div class="followup-callout mt-3 d-flex align-items-center gap-2">
+        <i class="bi bi-chat-square-quote fs-5"></i>
+        <div>
+          <span class="small text-uppercase fw-semibold opacity-75 me-2">Doctor's Note:</span>
+          <span class="fw-semibold">{{ appointment.follow_up_note }}</span>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="clinic-card mb-4">
+  <div class="clinic-card-header">
+    <h2 class="clinic-card-title">
+      <span class="badge rounded-pill text-bg-dark border border-secondary-subtle">Step 1</span>
+      Choose Follow-up Date
+    </h2>
+  </div>
+  <div class="clinic-card-body">
+    <form method="get" action="/reception/follow-up/{{ appointment.id }}" class="row g-3 align-items-end">
+      <div class="col-md-6">
+        <label for="date" class="form-label">Follow-up Date (within 14 days)</label>
+        <input
+          type="date"
+          id="date"
+          name="date"
+          class="form-control"
+          value="{{ selected_date }}"
+          min="{{ min_date }}"
+          max="{{ max_date }}"
+          required
+        >
+      </div>
+      <div class="col-md-3">
+        <button type="submit" class="btn btn-outline-teal w-100 py-2">
+          <i class="bi bi-search me-1"></i>Show Available Slots
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if selected_date %}
+  <div class="clinic-card">
+    <div class="clinic-card-header">
+      <h2 class="clinic-card-title">
+        <span class="badge rounded-pill text-bg-dark border border-secondary-subtle">Step 2</span>
+        Pick Time Slot &amp; Doctor
+      </h2>
+      <span class="small text-secondary">{{ selected_date }}</span>
+    </div>
+
+    {% if slots %}
+      <div class="table-responsive">
+        <table class="table table-hover clinic-table">
+          <thead>
+            <tr>
+              <th>Time Slot</th>
+              <th>Available Doctors</th>
+              <th class="text-end">Confirm</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in slots %}
+              <tr>
+                <td class="fw-semibold text-nowrap">
+                  <i class="bi bi-clock me-1 text-teal"></i>{{ s.start_time.strftime('%H:%M') if s.start_time else s.start_time }}
+                </td>
+                <td colspan="2">
+                  <form method="post" action="/reception/follow-up/{{ appointment.id }}" class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
+                    <input type="hidden" name="date" value="{{ selected_date }}">
+                    <input type="hidden" name="time_slot_id" value="{{ s.id }}">
+                    <select name="doctor_id" class="form-select form-select-sm flex-grow-1" style="max-width: 320px;" required>
+                      {% for d in s.doctors %}
+                        <option value="{{ d.id }}">Dr. {{ d.full_name }}</option>
+                      {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-sm btn-teal px-3">
+                      <i class="bi bi-calendar-check me-1"></i>Book Follow-up
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <i class="bi bi-calendar-x empty-state-icon"></i>
+        <h3 class="h6 fw-semibold text-light mb-1">No Available Slots</h3>
+        <p class="small mb-0">No doctors of this specialty are free on {{ selected_date }}. Please try another date.</p>
+      </div>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

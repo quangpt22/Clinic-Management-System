@@ -1,3 +1,130 @@
-<!-- TEMPORARY, for testing only. -->
-<h1>Results</h1><p>{{ appointment.diagnosis }}</p><p>{{ appointment.advice }}</p>
-<p>{{ appointment.follow_up_note }}</p>
+{% extends "base.html" %}
+
+{% block title %}Examination Results{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Examination Results</h1>
+    <p class="page-subtitle">Clinical diagnosis, doctor's advice, and prescription for appointment #{{ appointment.id }}.</p>
+  </div>
+  <a href="/patient/appointments" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Back to My Appointments
+  </a>
+</div>
+
+<div class="clinic-card mb-4">
+  <div class="clinic-card-header">
+    <h2 class="clinic-card-title">
+      <i class="bi bi-clipboard2-pulse text-teal"></i>
+      Visit Summary
+    </h2>
+    <span class="status-badge status-{{ appointment.status }}">{{ appointment.status.replace('_', ' ') }}</span>
+  </div>
+  <div class="clinic-card-body">
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6 col-lg-3">
+        <div class="info-kv">
+          <div class="info-kv-label">Date &amp; Time</div>
+          <div class="info-kv-value">
+            {{ appointment.appt_date }} · {{ appointment.start_time.strftime('%H:%M') if appointment.start_time else '-' }}
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="info-kv">
+          <div class="info-kv-label">Specialty</div>
+          <div class="info-kv-value">{{ appointment.specialty_name }}</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="info-kv">
+          <div class="info-kv-label">Attending Doctor</div>
+          <div class="info-kv-value">{{ 'Dr. ' ~ appointment.doctor_name if appointment.doctor_name else '—' }}</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="info-kv">
+          <div class="info-kv-label">Reported Symptoms</div>
+          <div class="info-kv-value fw-normal small">{{ appointment.symptoms or '—' }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-6">
+        <div class="info-kv">
+          <div class="info-kv-label"><i class="bi bi-activity me-1 text-teal"></i>Diagnosis</div>
+          <div class="mt-1 text-light" style="white-space: pre-line;">{{ appointment.diagnosis or 'No diagnosis recorded.' }}</div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="info-kv">
+          <div class="info-kv-label"><i class="bi bi-chat-left-text me-1 text-teal"></i>Doctor's Advice</div>
+          <div class="mt-1 text-light" style="white-space: pre-line;">{{ appointment.advice or 'No additional advice recorded.' }}</div>
+        </div>
+      </div>
+    </div>
+
+    {% if appointment.follow_up_note %}
+      <div class="followup-callout mt-3 d-flex align-items-start gap-2">
+        <i class="bi bi-calendar-heart fs-5 mt-1 flex-shrink-0"></i>
+        <div>
+          <div class="fw-semibold small text-uppercase" style="letter-spacing: 0.04em;">Recommended Follow-up</div>
+          <div class="mt-1">{{ appointment.follow_up_note }}</div>
+          <div class="small opacity-75 mt-1">Please speak with reception to schedule your follow-up appointment.</div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="clinic-card">
+  <div class="clinic-card-header">
+    <h2 class="clinic-card-title">
+      <i class="bi bi-capsule text-teal"></i>
+      Prescription
+    </h2>
+    <span class="small text-secondary">{{ appointment.items|length }} {{ 'item' if appointment.items|length == 1 else 'items' }}</span>
+  </div>
+
+  {% if appointment.items %}
+    <div class="table-responsive">
+      <table class="table clinic-table">
+        <thead>
+          <tr>
+            <th>Medicine</th>
+            <th>Quantity</th>
+            <th>Dosage &amp; Instructions</th>
+            <th>Dispense Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in appointment.items %}
+            <tr>
+              <td class="fw-semibold">{{ item.medicine_name }}</td>
+              <td>{{ item.quantity }}</td>
+              <td>{{ item.dosage }}</td>
+              <td>
+                {% if item.buy_outside %}
+                  <span class="badge-outside">Buy outside</span>
+                {% elif item.unit_price is not none %}
+                  <span class="status-badge status-completed">Dispensed</span>
+                {% else %}
+                  <span class="status-badge status-pending">Pending pharmacy</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <i class="bi bi-prescription2 empty-state-icon"></i>
+      <h3 class="h6 fw-semibold text-light mb-1">No Medicines Prescribed</h3>
+      <p class="small mb-0">No medication was required for this examination.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

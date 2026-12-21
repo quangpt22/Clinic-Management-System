@@ -1,7 +1,128 @@
-<!-- TEMPORARY, for testing only. -->
-<h1>Reschedule {{ appointment.id }}</h1>
-{% for m in get_flashed_messages() %}<p>{{ m }}</p>{% endfor %}
-<form method="get"><input type="date" name="appt_date" value="{{ selected_date }}" min="{{ min_date }}" max="{{ max_date }}"><button>Show times</button></form>
-{% if slots %}<form method="post"><input type="hidden" name="appt_date" value="{{ selected_date }}">
-{% for s in slots %}<label><input type="radio" name="time_slot_id" value="{{ s.id }}">{{ s.start_time }}</label>{% endfor %}
-<button>Reschedule</button></form>{% endif %}
+{% extends "base.html" %}
+
+{% block title %}Reschedule Appointment{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Reschedule Appointment #{{ appointment.id }}</h1>
+    <p class="page-subtitle">Choose a new date and time for the same specialty. Rescheduling returns the booking to Pending for doctor assignment.</p>
+  </div>
+  <a href="/patient/appointments" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Back to My Appointments
+  </a>
+</div>
+
+<div class="clinic-card mb-4">
+  <div class="clinic-card-header">
+    <h2 class="clinic-card-title">
+      <i class="bi bi-calendar-event text-teal"></i>
+      Current Booking Details
+    </h2>
+    <span class="status-badge status-{{ appointment.status }}">{{ appointment.status.replace('_', ' ') }}</span>
+  </div>
+  <div class="clinic-card-body">
+    <div class="row g-3">
+      <div class="col-sm-6 col-lg-3">
+        <div class="info-kv">
+          <div class="info-kv-label">Specialty</div>
+          <div class="info-kv-value">{{ appointment.specialty_name }}</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="info-kv">
+          <div class="info-kv-label">Current Date</div>
+          <div class="info-kv-value">{{ appointment.appt_date }}</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="info-kv">
+          <div class="info-kv-label">Current Time</div>
+          <div class="info-kv-value">{{ appointment.start_time.strftime('%H:%M') if appointment.start_time else '-' }}</div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="info-kv">
+          <div class="info-kv-label">Assigned Doctor</div>
+          <div class="info-kv-value">{{ 'Dr. ' ~ appointment.doctor_name if appointment.doctor_name else 'Unassigned' }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="clinic-card mb-4">
+  <div class="clinic-card-header">
+    <h2 class="clinic-card-title">
+      <span class="badge rounded-pill text-bg-dark border border-secondary-subtle">Step 1</span>
+      Select New Date
+    </h2>
+  </div>
+  <div class="clinic-card-body">
+    <form method="get" action="/patient/appointments/{{ appointment.id }}/reschedule" class="row g-3 align-items-end">
+      <div class="col-md-6">
+        <label for="appt_date" class="form-label">New Date</label>
+        <input
+          type="date"
+          id="appt_date"
+          name="appt_date"
+          class="form-control"
+          value="{{ selected_date }}"
+          min="{{ min_date }}"
+          max="{{ max_date }}"
+          required
+        >
+      </div>
+      <div class="col-md-3">
+        <button type="submit" class="btn btn-outline-teal w-100 py-2">
+          <i class="bi bi-search me-1"></i>Show Available Times
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if selected_date %}
+  <div class="clinic-card">
+    <div class="clinic-card-header">
+      <h2 class="clinic-card-title">
+        <span class="badge rounded-pill text-bg-dark border border-secondary-subtle">Step 2</span>
+        Choose New Time Slot
+      </h2>
+      <span class="small text-secondary">{{ selected_date }}</span>
+    </div>
+    <div class="clinic-card-body">
+      {% if slots %}
+        <form method="post" action="/patient/appointments/{{ appointment.id }}/reschedule">
+          <input type="hidden" name="appt_date" value="{{ selected_date }}">
+
+          <div class="slot-grid mb-4">
+            {% for s in slots %}
+              <label class="slot-tile">
+                <input type="radio" name="time_slot_id" value="{{ s.id }}" required>
+                <span class="slot-tile-box">
+                  <span class="slot-tile-time">{{ s.start_time.strftime('%H:%M') }}</span>
+                  <span class="slot-tile-meta">{{ s.free }} {{ 'spot' if s.free == 1 else 'spots' }} left</span>
+                </span>
+              </label>
+            {% endfor %}
+          </div>
+
+          <div class="d-flex justify-content-end gap-2">
+            <a href="/patient/appointments" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-teal px-4">
+              <i class="bi bi-check2-circle me-1"></i>Confirm Reschedule
+            </button>
+          </div>
+        </form>
+      {% else %}
+        <div class="empty-state">
+          <i class="bi bi-calendar-x empty-state-icon"></i>
+          <h3 class="h6 fw-semibold text-light mb-1">No Slots Available</h3>
+          <p class="small mb-0">There are no free slots for {{ appointment.specialty_name }} on {{ selected_date }}. Please pick another date.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

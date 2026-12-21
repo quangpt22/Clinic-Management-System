@@ -1,7 +1,178 @@
-<!-- TEMPORARY -->
-{% for m in get_flashed_messages() %}<p><b>{{ m }}</b></p>{% endfor %}
-<table>{% for u in users %}<tr><td>{{ u.username }}</td><td>{{ u.full_name }}</td><td>{{ u.role }}</td></tr>{% endfor %}</table>
-<form method="post"><input name="username"><input name="password" type="password"><input name="full_name">
-<select name="role"><option>doctor</option><option>receptionist</option><option>admin</option></select>
-<select name="specialty_id"><option value=""></option>{% for s in specialties %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select>
-<input name="license_number"><button>Add</button></form>
+{% extends "base.html" %}
+
+{% block title %}Manage Users{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">User Accounts</h1>
+    <p class="page-subtitle">Create new staff accounts for doctors, receptionists, and administrators, and browse registered users.</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="clinic-card">
+      <div class="clinic-card-header">
+        <h2 class="clinic-card-title">
+          <i class="bi bi-person-plus text-teal"></i>
+          Create Staff Account
+        </h2>
+      </div>
+      <div class="clinic-card-body">
+        <form method="post" action="/admin/users">
+          <div class="mb-3">
+            <label for="role" class="form-label">Role <span class="text-danger">*</span></label>
+            <select id="role" name="role" class="form-select" required>
+              <option value="doctor">Doctor</option>
+              <option value="receptionist">Receptionist</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label for="username" class="form-label">Username <span class="text-danger">*</span></label>
+            <input type="text" id="username" name="username" class="form-control" maxlength="50" placeholder="e.g. dr11" required>
+          </div>
+
+          <div class="mb-3">
+            <label for="password" class="form-label">Password <span class="text-danger">*</span></label>
+            <input type="password" id="password" name="password" class="form-control" minlength="6" placeholder="At least 6 characters" required>
+          </div>
+
+          <div class="mb-3">
+            <label for="full_name" class="form-label">Full Name <span class="text-danger">*</span></label>
+            <input type="text" id="full_name" name="full_name" class="form-control" maxlength="100" placeholder="Full legal name" required>
+          </div>
+
+          <div class="mb-3">
+            <label for="phone" class="form-label">Phone <span class="text-muted small">(optional)</span></label>
+            <input type="tel" id="phone" name="phone" class="form-control" maxlength="20" placeholder="Phone number">
+          </div>
+
+          <div id="doctorFields">
+            <div class="mb-3">
+              <label for="specialty_id" class="form-label">Specialty <span class="text-danger">*</span></label>
+              <select id="specialty_id" name="specialty_id" class="form-select">
+                <option value="">-- Choose specialty --</option>
+                {% for s in specialties %}
+                  <option value="{{ s.id }}">{{ s.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label for="license_number" class="form-label">Medical License Number <span class="text-danger">*</span></label>
+              <input type="text" id="license_number" name="license_number" class="form-control" maxlength="30" placeholder="e.g. LIC011">
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-teal w-100 mt-2">
+            <i class="bi bi-check2-circle me-1"></i>Create Account
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="clinic-card">
+      <div class="clinic-card-header">
+        <h2 class="clinic-card-title">
+          <i class="bi bi-people text-teal"></i>
+          All Accounts
+        </h2>
+        <div class="btn-group btn-group-sm" role="group" aria-label="Filter users by role">
+          <button type="button" class="btn btn-outline-teal active user-filter-btn" data-role="all">All ({{ users|length }})</button>
+          <button type="button" class="btn btn-outline-secondary user-filter-btn" data-role="doctor">Doctor</button>
+          <button type="button" class="btn btn-outline-secondary user-filter-btn" data-role="receptionist">Reception</button>
+          <button type="button" class="btn btn-outline-secondary user-filter-btn" data-role="patient">Patient</button>
+          <button type="button" class="btn btn-outline-secondary user-filter-btn" data-role="admin">Admin</button>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover clinic-table" id="usersTable">
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Full Name</th>
+              <th>Role</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for u in users %}
+              <tr data-user-role="{{ u.role }}">
+                <td class="fw-semibold text-nowrap">{{ u.username }}</td>
+                <td>
+                  <div>{{ u.full_name }}</div>
+                  {% if u.phone %}
+                    <div class="small text-muted">{{ u.phone }}</div>
+                  {% endif %}
+                </td>
+                <td>
+                  <span class="role-chip role-{{ u.role }}">{{ u.role|capitalize }}</span>
+                </td>
+                <td class="small text-secondary">
+                  {% if u.role == 'doctor' %}
+                    <span>{{ u.specialty_name or '-' }}</span>
+                    {% if u.license_number %}
+                      <span class="text-muted ms-1">({{ u.license_number }})</span>
+                    {% endif %}
+                  {% elif u.role == 'patient' and u.gender %}
+                    <span>{{ u.gender }}{% if u.date_of_birth %} · DOB: {{ u.date_of_birth }}{% endif %}</span>
+                  {% else %}
+                    <span class="text-muted">—</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const roleSelect = document.getElementById('role');
+    const doctorFields = document.getElementById('doctorFields');
+    const specialtyInput = document.getElementById('specialty_id');
+    const licenseInput = document.getElementById('license_number');
+
+    function syncDoctorFields() {
+      const isDoctor = roleSelect.value === 'doctor';
+      doctorFields.style.display = isDoctor ? '' : 'none';
+      specialtyInput.required = isDoctor;
+      licenseInput.required = isDoctor;
+    }
+
+    if (roleSelect) {
+      roleSelect.addEventListener('change', syncDoctorFields);
+      syncDoctorFields();
+    }
+
+    const filterButtons = document.querySelectorAll('.user-filter-btn');
+    const rows = document.querySelectorAll('#usersTable tbody tr');
+    filterButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const target = btn.getAttribute('data-role');
+        filterButtons.forEach(function (b) {
+          b.classList.remove('active', 'btn-outline-teal');
+          b.classList.add('btn-outline-secondary');
+        });
+        btn.classList.remove('btn-outline-secondary');
+        btn.classList.add('active', 'btn-outline-teal');
+        rows.forEach(function (row) {
+          const r = row.getAttribute('data-user-role');
+          row.style.display = (target === 'all' || r === target) ? '' : 'none';
+        });
+      });
+    });
+  })();
+</script>
+{% endblock %}

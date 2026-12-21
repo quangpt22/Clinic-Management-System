@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}End-of-Day Processing{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">System Clock &amp; End-of-Day Processing</h1>
+    <p class="page-subtitle">Control demo time for presentations and close out missed or unprocessed appointments at end of day.</p>
+  </div>
+</div>
+
+<div class="clinic-card mb-4">
+  <div class="clinic-card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div class="d-flex align-items-center gap-3">
+      <span class="kpi-icon" style="background-color: var(--accent-teal-soft); color: var(--accent-teal);">
+        <i class="bi bi-clock"></i>
+      </span>
+      <div>
+        <div class="kpi-label mb-1">Current System Time</div>
+        <div class="fs-5 fw-bold text-light">
+          {{ current_time.strftime('%Y-%m-%d %H:%M:%S') if current_time is not string and current_time else current_time }}
+        </div>
+      </div>
+    </div>
+    <form method="post" action="/system/demo-time" class="m-0">
+      <input type="hidden" name="demo_time" value="">
+      <button type="submit" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-arrow-counterclockwise me-1"></i>Reset to Real Time
+      </button>
+    </form>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="clinic-card h-100">
+      <div class="clinic-card-header">
+        <h2 class="clinic-card-title">
+          <i class="bi bi-stopwatch text-teal"></i>
+          Set Demo Clock
+        </h2>
+      </div>
+      <div class="clinic-card-body">
+        <p class="small text-secondary mb-3">
+          Override the clinic clock to demonstrate 2-hour cancellation limits, check-in windows, or end-of-day transitions. Leave empty to restore real time.
+        </p>
+        <form method="post" action="/system/demo-time">
+          <div class="mb-4">
+            <label for="demo_time" class="form-label">Demo Date &amp; Time</label>
+            <input type="datetime-local" id="demo_time" name="demo_time" class="form-control">
+          </div>
+          <button type="submit" class="btn btn-outline-teal w-100">
+            <i class="bi bi-clock-history me-1"></i>Apply Demo Time
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="clinic-card h-100">
+      <div class="clinic-card-header">
+        <h2 class="clinic-card-title">
+          <i class="bi bi-moon-stars text-warning"></i>
+          Run End-of-Day Closing
+        </h2>
+      </div>
+      <div class="clinic-card-body">
+        <p class="small text-secondary mb-3">
+          Marks all unvisited <strong>assigned</strong> appointments up to the selected date as <strong>no-show</strong>, and rejects remaining <strong>pending</strong> requests automatically.
+        </p>
+        <form method="post" action="/system/no-shows" onsubmit="return confirm('Run end-of-day processing up to the selected date?');">
+          <div class="mb-4">
+            <label for="eod_date" class="form-label">Closing Date <span class="text-danger">*</span></label>
+            <input type="date" id="eod_date" name="date" class="form-control" required>
+          </div>
+          <button type="submit" class="btn btn-teal w-100">
+            <i class="bi bi-play-circle me-1"></i>Run End-of-Day Processing
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
