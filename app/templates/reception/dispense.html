@@ -53,7 +53,14 @@
   </div>
 
   {% if items %}
-    <form method="post" action="/reception/dispense/{{ appointment.id }}">
+    {% set ns = namespace(processed=false) %}
+    {% for item in items %}
+      {% if item.is_processed() %}
+        {% set ns.processed = true %}
+      {% endif %}
+    {% endfor %}
+
+    {% if ns.processed %}
       <div class="table-responsive">
         <table class="table clinic-table">
           <thead>
@@ -61,52 +68,91 @@
               <th>Medicine</th>
               <th class="text-end">Prescribed Qty</th>
               <th>Dosage</th>
-              <th class="text-end">In Stock</th>
-              <th class="text-center">Buy Outside</th>
+              <th class="text-end">Status</th>
             </tr>
           </thead>
           <tbody>
             {% for item in items %}
-              {% set short_stock = item.stock is not none and item.stock < item.quantity %}
-              <tr class="{{ 'row-insufficient-stock' if short_stock else '' }}">
-                <td>
-                  <div class="fw-semibold">{{ item.medicine_name }}</div>
-                  {% if short_stock %}
-                    <div class="small mt-1">
-                      <i class="bi bi-exclamation-triangle-fill me-1"></i>Insufficient stock — will be marked Buy Outside automatically
-                    </div>
-                  {% endif %}
-                </td>
+              <tr>
+                <td class="fw-semibold">{{ item.medicine_name }}</td>
                 <td class="text-end fw-semibold">{{ item.quantity }}</td>
                 <td>{{ item.dosage }}</td>
-                <td class="text-end fw-semibold">
-                  {{ item.stock if item.stock is not none else '—' }}
-                </td>
-                <td class="text-center">
-                  <input
-                    class="form-check-input"
-                    type="checkbox"
-                    name="buy_outside"
-                    value="{{ item.id }}"
-                    id="outside_{{ item.id }}"
-                    {% if item.buy_outside or short_stock %}checked{% endif %}
-                  >
+                <td class="text-end">
+                  {% if item.buy_outside %}
+                    <span class="badge-outside">Buy outside</span>
+                  {% else %}
+                    <span class="status-badge status-completed">Dispensed ({{ "{:,}".format(item.unit_price) }} VND)</span>
+                  {% endif %}
                 </td>
               </tr>
             {% endfor %}
           </tbody>
         </table>
       </div>
-
       <div class="clinic-card-body border-top border-secondary-subtle d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <span class="small text-muted">
-          <i class="bi bi-info-circle me-1"></i>Items highlighted in red lack sufficient stock and will not be billed.
+        <span class="small text-teal">
+          <i class="bi bi-check-circle-fill me-1"></i>This prescription has already been dispensed.
         </span>
-        <button type="submit" class="btn btn-teal px-4">
-          <i class="bi bi-check2-circle me-1"></i>Confirm Dispense
-        </button>
+        <a href="/reception/invoice/{{ appointment.id }}" class="btn btn-teal px-4">
+          <i class="bi bi-receipt me-1"></i>Proceed to Invoice
+        </a>
       </div>
-    </form>
+    {% else %}
+      <form method="post" action="/reception/dispense/{{ appointment.id }}">
+        <div class="table-responsive">
+          <table class="table clinic-table">
+            <thead>
+              <tr>
+                <th>Medicine</th>
+                <th class="text-end">Prescribed Qty</th>
+                <th>Dosage</th>
+                <th class="text-end">In Stock</th>
+                <th class="text-center">Buy Outside</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in items %}
+                {% set short_stock = item.stock is not none and item.stock < item.quantity %}
+                <tr class="{{ 'row-insufficient-stock' if short_stock else '' }}">
+                  <td>
+                    <div class="fw-semibold">{{ item.medicine_name }}</div>
+                    {% if short_stock %}
+                      <div class="small mt-1">
+                        <i class="bi bi-exclamation-triangle-fill me-1"></i>Insufficient stock — will be marked Buy Outside automatically
+                      </div>
+                    {% endif %}
+                  </td>
+                  <td class="text-end fw-semibold">{{ item.quantity }}</td>
+                  <td>{{ item.dosage }}</td>
+                  <td class="text-end fw-semibold">
+                    {{ item.stock if item.stock is not none else '—' }}
+                  </td>
+                  <td class="text-center">
+                    <input
+                      class="form-check-input"
+                      type="checkbox"
+                      name="buy_outside"
+                      value="{{ item.id }}"
+                      id="outside_{{ item.id }}"
+                      {% if item.buy_outside or short_stock %}checked{% endif %}
+                    >
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="clinic-card-body border-top border-secondary-subtle d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <span class="small text-muted">
+            <i class="bi bi-info-circle me-1"></i>Items highlighted in red lack sufficient stock and will not be billed.
+          </span>
+          <button type="submit" class="btn btn-teal px-4">
+            <i class="bi bi-check2-circle me-1"></i>Confirm Dispense
+          </button>
+        </div>
+      </form>
+    {% endif %}
   {% else %}
     <div class="empty-state">
       <i class="bi bi-prescription2 empty-state-icon"></i>

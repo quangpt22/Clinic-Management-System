@@ -73,7 +73,8 @@
         <form method="post" action="/system/no-shows" onsubmit="return confirm('Run end-of-day processing up to the selected date?');">
           <div class="mb-4">
             <label for="eod_date" class="form-label">Closing Date <span class="text-danger">*</span></label>
-            <input type="date" id="eod_date" name="date" class="form-control" required>
+            {% set default_eod_date = current_time.strftime('%Y-%m-%d') if current_time is not string and current_time else '' %}
+            <input type="date" id="eod_date" name="date" class="form-control" value="{{ default_eod_date }}" max="{{ default_eod_date }}" required>
           </div>
           <button type="submit" class="btn btn-teal w-100">
             <i class="bi bi-play-circle me-1"></i>Run End-of-Day Processing

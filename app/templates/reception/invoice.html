@@ -113,7 +113,7 @@
           <div>
             <div class="fw-semibold">Payment Completed</div>
             {% if invoice.paid_at %}
-              <div class="small text-secondary">Paid at {{ invoice.paid_at }}</div>
+              <div class="small text-secondary">Paid at {{ invoice.paid_at.strftime('%Y-%m-%d %H:%M') if invoice.paid_at is not string else invoice.paid_at }}</div>
             {% endif %}
           </div>
         </div>
