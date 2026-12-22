@@ -134,6 +134,8 @@
                 or 'unknown' in lower or 'not available' in lower or 'only ' in lower
                 or 'phải' in lower or 'error' in lower or 'failed' in lower
                 or 'twice' in lower or 'negative' in lower or 'empty' in lower
+                or 'not been' in lower or 'outside' in lower or 'no longer' in lower
+                or 'not ready' in lower or 'before creating' in lower or 'just changed' in lower
               ) %}
               <div class="alert clinic-alert {{ 'clinic-alert-danger' if is_error else 'clinic-alert-success' }} alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
                 <i class="bi {{ 'bi-exclamation-triangle-fill' if is_error else 'bi-check-circle-fill' }} flex-shrink-0"></i>
